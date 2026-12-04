@@ -41,5 +41,54 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes || true
           gh release upload "$GITHUB_REF_NAME" dist/Update-WoW-AddOns.zip --clobber
+
+  setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: skyweezydeezy/Wayflare
+          path: addons/Wayflare
+      - uses: actions/checkout@v4
+        with:
+          repository: skyweezydeezy/RealmPulse
+          path: addons/RealmPulse
+      - uses: actions/checkout@v4
+        with:
+          repository: skyweezydeezy/Coinwise
+          path: addons/Coinwise
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stage addons
+        run: python scripts/stage_setup.py addons/Wayflare addons/RealmPulse addons/Coinwise
+      - name: Look up the official QuestieDB Forever release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: python scripts/questiedb_release.py >> "$GITHUB_ENV"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Build WoW-AddOns-Setup.exe
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0-$($env:GITHUB_SHA.Substring(0,7))" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" "/DQdbVersion=$env:QDB_VERSION" "/DQdbUrl=$env:QDB_URL" "/DQdbSha256=$env:QDB_SHA256" setup\WoW-AddOns.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WoW-AddOns-Setup
+          path: dist/WoW-AddOns-Setup.exe
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes || true
+          gh release upload "$GITHUB_REF_NAME" dist/WoW-AddOns-Setup.exe --clobber

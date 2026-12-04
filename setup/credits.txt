@@ -1,0 +1,26 @@
+WoW AddOns by SWD
+
+This installs any of these three addons into your WoW Forever game folder:
+
+  Wayflare    Search NPCs and show them on the World Map
+  RealmPulse  A movable latency light
+  Coinwise    Decides what to vendor, auction or keep, then sells it
+
+Each one works on its own. Your settings are kept: they live in the WTF folder,
+which this installer never touches. Run a newer version of this installer any
+time to update.
+
+QUESTIEDB
+Wayflare reads its NPC data from QuestieDB for Forever, an independent project
+by Code: Logonz with data from Muehe, TheCrux (BreakBB), Drejjmit, Dyaxler,
+Cheeq, TechnoHunter, Yttrium and many other contributors, including historic
+Questie contributors. This installer does not include QuestieDB. If you select
+it, the installer downloads the unmodified Forever package from the official
+release and checks it against the SHA-256 digest published with that release.
+The package keeps its own license and notices.
+
+  Source and releases: https://github.com/Questie/QuestieDB
+  Licensing and notices: https://github.com/Questie/QuestieDB/blob/master/LICENSE.md
+
+Uninstalling removes Wayflare, RealmPulse and Coinwise. It leaves QuestieDB in
+place, since other addons may use it.

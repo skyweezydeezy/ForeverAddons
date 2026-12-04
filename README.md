@@ -10,13 +10,19 @@ Three small addons for World of Warcraft: Forever (interface 16001). Each one wo
 
 ## Install all of them (Windows)
 
-[**Download Update-WoW-AddOns.zip**](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip)
+[**Download WoW-AddOns-Setup.exe**](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe)
 
-1. Extract the ZIP to a folder you can keep.
-2. Close WoW and double-click **Update WoW AddOns.cmd**.
-3. Run it again any time to update. It only replaces an addon when a newer version is out, and your settings stay put.
+1. Close WoW and double-click **WoW-AddOns-Setup.exe**.
+2. Check that it found your `_forever_` folder, pick the addons you want (all are ticked), and click **Install**.
+3. To update later, download and run the newest setup. Your settings stay put, because they live in the WTF folder, which the setup never touches.
 
-The installer ships with a copy of each addon and also checks each addon's GitHub project, installing whichever is newer. QuestieDB is downloaded from its official Forever release and checked against its published SHA-256 digest.
+The setup includes Wayflare, RealmPulse and Coinwise. It doesn't include QuestieDB: if you leave QuestieDB ticked, the setup downloads the official Forever release and checks it against the SHA-256 digest published with it. You can uninstall from Windows **Settings > Apps**. Uninstalling leaves QuestieDB in place.
+
+Windows may say "Windows protected your PC" because the setup isn't code-signed. Click **More info**, then **Run anyway**.
+
+### Auto-updater (advanced)
+
+[Update-WoW-AddOns.zip](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip) is a PowerShell script you run on demand. It checks each addon's GitHub project and only replaces an addon when a newer version is out. Extract it, close WoW, and double-click **Update WoW AddOns.cmd**.
 
 ## Install just one
 
@@ -29,15 +35,16 @@ Each addon's own page has a drag-and-drop ZIP. Copy the folder inside it into `W
 - Their minimap buttons start at different spots on the minimap rim.
 - Each addon repo has `scripts/package.py`, which builds its ZIP with everything under one top-level folder named after the addon.
 
-## Building the bundle
+## Building the downloads
 
-`scripts/build_bundle.py` packages each addon with its own `package.py` and wraps them with the installer:
+The **Build bundle** GitHub Action builds both downloads from each addon's `main` branch on every push. Push a tag such as `v2026.12.1` to publish them as a release, which is what the download links above point to.
+
+- `WoW-AddOns-Setup.exe` is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `setup/WoW-AddOns.iss`. `scripts/stage_setup.py` unpacks each addon's own package, and `scripts/questiedb_release.py` looks up the current QuestieDB Forever release and its digest.
+- `Update-WoW-AddOns.zip` is built by `scripts/build_bundle.py`, which packages each addon with its own `package.py` and wraps them with the PowerShell updater:
 
 ```
 python scripts/build_bundle.py ../Wayflare ../RealmPulse ../Coinwise
 ```
-
-The **Build bundle** GitHub Action does the same thing from each addon's `main` branch on every push. Push a tag such as `v2026.12.1` to publish the ZIP as a release, which is what the download link above points to.
 
 ## Credits
 
