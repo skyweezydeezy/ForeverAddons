@@ -17,7 +17,10 @@ staging = root / "build" / "addons"
 shutil.rmtree(staging, ignore_errors=True)
 staging.mkdir(parents=True)
 for name, checkout in zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:4])):
-    built = subprocess.run([sys.executable, str(checkout / "scripts" / "package.py")],
+    script = checkout / "scripts" / "package.py"
+    if not script.is_file():
+        raise SystemExit(f"{name} has no scripts/package.py on this branch. Merge its family packaging PR first.")
+    built = subprocess.run([sys.executable, str(script)],
                            check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
     with ZipFile(built) as package:
         names = package.namelist()

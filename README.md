@@ -46,6 +46,10 @@ The **Build bundle** GitHub Action builds both downloads from each addon's `main
 python scripts/build_bundle.py ../Wayflare ../RealmPulse ../Coinwise
 ```
 
+## License
+
+Wayflare, RealmPulse, Coinwise and the installers in this repository are free software under the [GNU General Public License v3](LICENSE.md). Each addon ships a copy of the license in its folder. QuestieDB is a separate project under its own license.
+
 ## Credits
 
 QuestieDB is an independent project by Code: Logonz, with data from Muehe, TheCrux (BreakBB), Drejjmit, Dyaxler, Cheeq, TechnoHunter, Yttrium and many other contributors. [Source](https://github.com/Questie/QuestieDB) · [License and notices](https://github.com/Questie/QuestieDB/blob/master/LICENSE.md)
