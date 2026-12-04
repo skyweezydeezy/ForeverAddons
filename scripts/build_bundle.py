@@ -30,7 +30,10 @@ with ZipFile(destination, "w") as archive:
     for name in INSTALLER_FILES:
         archive.writestr(ZipInfo(name), (root / "installer" / name).read_bytes(), compress_type=ZIP_DEFLATED)
     for name, checkout in checkouts.items():
-        built = subprocess.run([sys.executable, str(checkout / "scripts" / "package.py")],
+        script = checkout / "scripts" / "package.py"
+        if not script.is_file():
+            raise SystemExit(f"{name} has no scripts/package.py on this branch. Merge its family packaging PR first.")
+        built = subprocess.run([sys.executable, str(script)],
                                check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
         package = Path(built)
         with ZipFile(package) as addon:
