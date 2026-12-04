@@ -1,0 +1,44 @@
+"""Build Update-WoW-AddOns.zip: the family installer plus a copy of each addon.
+
+Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> [output]
+
+Each addon is packaged with its own scripts/package.py, so the bundle always
+holds exactly what that addon ships on its own.
+"""
+from pathlib import Path
+import re
+import subprocess
+import sys
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ADDONS = ["Wayflare", "RealmPulse", "Coinwise"]
+INSTALLER_FILES = ["Update WoW AddOns.cmd", "Update-WoWAddOns.ps1", "README.txt"]
+
+root = Path(__file__).resolve().parents[1]
+if len(sys.argv) not in (4, 5):
+    raise SystemExit(__doc__)
+checkouts = dict(zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:4])))
+destination = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else root / "dist" / "Update-WoW-AddOns.zip"
+destination.parent.mkdir(parents=True, exist_ok=True)
+
+
+def toc_version(text):
+    return re.search(r"^## Version: (\d+\.\d+\.\d+)\s*$", text, re.MULTILINE).group(1)
+
+
+with ZipFile(destination, "w") as archive:
+    for name in INSTALLER_FILES:
+        archive.writestr(ZipInfo(name), (root / "installer" / name).read_bytes(), compress_type=ZIP_DEFLATED)
+    for name, checkout in checkouts.items():
+        built = subprocess.run([sys.executable, str(checkout / "scripts" / "package.py")],
+                               check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
+        package = Path(built)
+        with ZipFile(package) as addon:
+            entries = addon.namelist()
+            stray = [entry for entry in entries if not entry.startswith(f"{name}/")]
+            if stray:
+                raise SystemExit(f"{name} package has files outside {name}/: {stray}")
+            version = toc_version(addon.read(f"{name}/{name}.toc").decode("utf-8"))
+        archive.writestr(ZipInfo(f"addons/{name}-{version}.zip"), package.read_bytes(), compress_type=ZIP_DEFLATED)
+        print(f"bundled {name} {version}")
+print(destination)
