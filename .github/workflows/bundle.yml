@@ -49,6 +49,8 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" dist/Update-WoW-AddOns.zip --clobber
 
   setup:
+    # Runs after the bundle job so only one job creates the release; the other just uploads.
+    needs: bundle
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

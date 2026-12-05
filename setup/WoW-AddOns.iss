@@ -104,6 +104,65 @@ begin
   end;
 end;
 
+{ The ## Version: line of an addon manifest, or '' if it can't be read. }
+function TocVersion(Toc: String): String;
+var
+  Lines: TArrayOfString;
+  I: Integer;
+  Line: String;
+begin
+  Result := '';
+  if not LoadStringsFromFile(Toc, Lines) then
+    Exit;
+  for I := 0 to GetArrayLength(Lines) - 1 do
+  begin
+    Line := Trim(Lines[I]);
+    if Pos('## Version:', Line) = 1 then
+    begin
+      Result := Trim(Copy(Line, 12, Length(Line)));
+      Exit;
+    end;
+  end;
+end;
+
+{ Compares dotted versions such as 1.1.9 and 1.1.10 part by part: -1, 0 or 1. }
+function CompareVersions(Left, Right: String): Integer;
+var
+  A, B: String;
+  DotA, DotB, PartA, PartB: Integer;
+begin
+  A := Left;
+  B := Right;
+  Result := 0;
+  while (Result = 0) and ((A <> '') or (B <> '')) do
+  begin
+    DotA := Pos('.', A);
+    if DotA = 0 then DotA := Length(A) + 1;
+    DotB := Pos('.', B);
+    if DotB = 0 then DotB := Length(B) + 1;
+    PartA := StrToIntDef(Copy(A, 1, DotA - 1), 0);
+    PartB := StrToIntDef(Copy(B, 1, DotB - 1), 0);
+    if PartA < PartB then
+      Result := -1
+    else if PartA > PartB then
+      Result := 1;
+    Delete(A, 1, DotA);
+    Delete(B, 1, DotB);
+  end;
+end;
+
+{ True when the game folder already has this QuestieDB or a newer one, for
+  example after the updater installed a release newer than this setup knows. }
+function InstalledQuestieIsCurrent(): Boolean;
+var
+  Installed: String;
+begin
+  Installed := TocVersion(AddOnsDir + '\QuestieDB\QuestieDB_Forever.toc');
+  Result := (Installed <> '') and (CompareVersions(Installed, '{#QdbVersion}') >= 0);
+  if Result then
+    Log('QuestieDB ' + Installed + ' is already installed; keeping it instead of {#QdbVersion}.');
+end;
+
 function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
 begin
   Result := True;
@@ -126,6 +185,9 @@ begin
   end
   else if (CurPageID = wpReady) and WizardIsComponentSelected('questiedb') then
   begin
+    QuestieDownloaded := False;
+    if InstalledQuestieIsCurrent() then
+      Exit;
     DownloadPage.Clear;
     DownloadPage.Add('{#QdbUrl}', 'QuestieDB.zip', '{#QdbSha256}');
     DownloadPage.Show;
