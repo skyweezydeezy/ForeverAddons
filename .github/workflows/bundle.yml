@@ -15,27 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/Wayflare
-          path: addons/Wayflare
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/RealmPulse
-          path: addons/RealmPulse
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/Coinwise
-          path: addons/Coinwise
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/Packwise
-          path: addons/Packwise
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check out the addons in addons.json
+        run: python scripts/checkout_addons.py addons
+      - name: Check addons.json and the updater version
+        run: python scripts/manifest.py
       - name: Build Update-WoW-AddOns.zip
-        run: python scripts/build_bundle.py addons/Wayflare addons/RealmPulse addons/Coinwise addons/Packwise dist/Update-WoW-AddOns.zip
+        run: python scripts/build_bundle.py addons dist/Update-WoW-AddOns.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Update-WoW-AddOns
@@ -52,27 +40,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/Wayflare
-          path: addons/Wayflare
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/RealmPulse
-          path: addons/RealmPulse
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/Coinwise
-          path: addons/Coinwise
-      - uses: actions/checkout@v4
-        with:
-          repository: skyweezydeezy/Packwise
-          path: addons/Packwise
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check out the addons in addons.json
+        run: python scripts/checkout_addons.py addons
       - name: Stage addons
-        run: python scripts/stage_setup.py addons/Wayflare addons/RealmPulse addons/Coinwise addons/Packwise
+        run: python scripts/stage_setup.py addons
       - name: Look up the official QuestieDB Forever release
         env:
           GH_TOKEN: ${{ github.token }}

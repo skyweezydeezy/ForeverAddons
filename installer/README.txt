@@ -1,4 +1,4 @@
-INSTALL OR UPDATE COINWISE, STASHWISE, WAYFLARE, REALMPULSE AND QUESTIEDB FOR FOREVER
+INSTALL OR UPDATE COINWISE, PACKWISE, WAYFLARE, REALMPULSE AND QUESTIEDB FOR FOREVER
 
 1. Extract this ZIP to a folder you can keep. Keep the updater files and the
    addons folder together.
@@ -11,6 +11,10 @@ INSTALL OR UPDATE COINWISE, STASHWISE, WAYFLARE, REALMPULSE AND QUESTIEDB FOR FO
 
 Run it again any time to update. It only replaces an addon when a newer version
 is available, and your settings in the WTF folder and SavedVariables stay put.
+Each run also reads the family's addon list on GitHub, so new addons are
+installed automatically, and the updater replaces itself when a newer one is
+published. You don't need to download this ZIP again. The previous copy of the
+updater is kept as Update-WoWAddOns.previous.ps1.
 
 WHAT IT INSTALLS
 - Coinwise: decides what to vendor, auction or keep, and sells it for you.

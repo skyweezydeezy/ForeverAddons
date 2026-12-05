@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "updater": {
+    "version": "2.0.0"
+  },
+  "addons": [
+    {
+      "name": "QuestieDB",
+      "source": "questiedb",
+      "description": "QuestieDB for Forever: NPC data for Wayflare (downloaded from its authors)"
+    },
+    {
+      "name": "Wayflare",
+      "source": "github",
+      "repo": "skyweezydeezy/Wayflare",
+      "zip": "downloads/Wayflare-{version}.zip",
+      "description": "Wayflare: search NPCs on the World Map",
+      "needs": ["QuestieDB"]
+    },
+    {
+      "name": "RealmPulse",
+      "source": "github",
+      "repo": "skyweezydeezy/RealmPulse",
+      "zip": "RealmPulse.zip",
+      "description": "RealmPulse: a movable latency light",
+      "ignore": ["README.md"]
+    },
+    {
+      "name": "Coinwise",
+      "source": "github",
+      "repo": "skyweezydeezy/Coinwise",
+      "zip": "downloads/Coinwise-{version}.zip",
+      "description": "Coinwise: decides what to vendor, auction or keep"
+    },
+    {
+      "name": "Packwise",
+      "source": "github",
+      "repo": "skyweezydeezy/Packwise",
+      "zip": "downloads/Packwise-{version}.zip",
+      "description": "Packwise: all your bags in one sorted window"
+    }
+  ]
+}
