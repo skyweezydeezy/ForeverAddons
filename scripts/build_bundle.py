@@ -1,6 +1,6 @@
 """Build Update-WoW-AddOns.zip: the family installer plus a copy of each addon.
 
-Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Stashwise checkout> [output]
+Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Packwise checkout> [output]
 
 Each addon is packaged with its own scripts/package.py, so the bundle always
 holds exactly what that addon ships on its own.
@@ -11,7 +11,7 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Stashwise"]
+ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Packwise"]
 INSTALLER_FILES = ["Update WoW AddOns.cmd", "Update-WoWAddOns.ps1", "README.txt"]
 
 root = Path(__file__).resolve().parents[1]

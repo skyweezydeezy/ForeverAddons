@@ -198,7 +198,7 @@ try {
         @{ Name = 'Wayflare'; Zip = 'downloads/Wayflare-{version}.zip' },
         @{ Name = 'RealmPulse'; Zip = 'RealmPulse.zip' },
         @{ Name = 'Coinwise'; Zip = 'downloads/Coinwise-{version}.zip' },
-        @{ Name = 'Stashwise'; Zip = 'downloads/Stashwise-{version}.zip' }
+        @{ Name = 'Packwise'; Zip = 'downloads/Packwise-{version}.zip' }
     )) {
         if ($addon.Name -eq 'Wayflare' -and -not $questieReady) {
             Write-Host 'Wayflare searches QuestieDB for NPCs. Run the updater again later to install QuestieDB.' -ForegroundColor Yellow

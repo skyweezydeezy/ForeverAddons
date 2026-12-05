@@ -1,6 +1,6 @@
 """Unpack each addon's own package into build/addons/<Name> for the setup wizard.
 
-Usage: python scripts/stage_setup.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Stashwise checkout>
+Usage: python scripts/stage_setup.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Packwise checkout>
 """
 from pathlib import Path
 import shutil
@@ -8,7 +8,7 @@ import subprocess
 import sys
 from zipfile import ZipFile
 
-ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Stashwise"]
+ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Packwise"]
 
 root = Path(__file__).resolve().parents[1]
 if len(sys.argv) != len(ADDONS) + 1:
