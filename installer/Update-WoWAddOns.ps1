@@ -1,3 +1,11 @@
+param([switch]$SkipSelfUpdate)
+
+# Bump this and "updater.version" in addons.json together whenever this file changes,
+# so copies people already have replace themselves. scripts/manifest.py checks they match.
+$UpdaterVersion = [version]'2.0.0'
+$ManifestSchema = 1
+$SuiteBase = 'https://raw.githubusercontent.com/skyweezydeezy/WoW-AddOns/refs/heads/main'
+
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -74,17 +82,99 @@ function Get-QuestieDBPackage {
     return @{ Version = $version; Url = $url; Hash = $asset[0].digest.Substring(7) }
 }
 
-function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
+# The addon list. These rules match scripts/manifest.py, so a list from GitHub can
+# only name skyweezydeezy's own addon repositories and plain ZIP paths inside them.
+function Assert-Manifest($Manifest) {
+    if (($Manifest.schema -as [int]) -lt 1) { throw 'The addon list has no schema.' }
+    if ($Manifest.schema -gt $ManifestSchema) { throw 'The addon list needs a newer updater. Download Update-WoW-AddOns.zip again.' }
+    $names = @{}
+    $addons = @($Manifest.addons)
+    if ($addons.Count -eq 0) { throw 'The addon list is empty.' }
+    foreach ($addon in $addons) {
+        if ("$($addon.name)" -cnotmatch '^[A-Za-z][A-Za-z0-9]{0,39}$' -or $names.ContainsKey("$($addon.name)")) {
+            throw 'The addon list has a bad or repeated name.'
+        }
+        $names["$($addon.name)"] = $true
+        if ($addon.source -ceq 'questiedb') {
+            if ($addon.name -cne 'QuestieDB') { throw 'Only QuestieDB comes from the QuestieDB release.' }
+        } elseif ($addon.source -ceq 'github') {
+            if ("$($addon.repo)" -cnotmatch '^skyweezydeezy/[A-Za-z0-9._-]+$') { throw "The addon list has a bad repository for $($addon.name)." }
+            if ("$($addon.zip)" -cnotmatch '^([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(-\{version\})?\.zip$') { throw "The addon list has a bad download for $($addon.name)." }
+        }
+        foreach ($extra in @($addon.ignore)) {
+            if ($null -ne $extra -and "$extra" -cnotmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]*$') { throw "The addon list has a bad file name for $($addon.name)." }
+        }
+    }
+    foreach ($addon in $addons) {
+        foreach ($needed in @($addon.needs)) {
+            if ($null -ne $needed -and -not $names.ContainsKey("$needed")) { throw "$($addon.name) needs $needed, which isn't in the addon list." }
+        }
+    }
+}
+
+# The newest list from GitHub, or the copy that came with this updater when offline.
+function Get-Manifest {
+    try {
+        $manifest = (Invoke-WebRequest -UseBasicParsing -Uri "$SuiteBase/addons.json").Content | ConvertFrom-Json
+        # A list for a newer updater is passed on as is, so Update-Updater can fetch that updater.
+        if (-not (($manifest.schema -as [int]) -gt $ManifestSchema)) { Assert-Manifest $manifest }
+        return $manifest
+    } catch {
+        Write-Host "Couldn't read the addon list from GitHub, so using the one that came with the updater. $($_.Exception.Message)" -ForegroundColor Yellow
+    }
+    $local = Join-Path $PSScriptRoot 'addons.json'
+    if (-not (Test-Path -LiteralPath $local -PathType Leaf)) { throw 'No addon list found. Download Update-WoW-AddOns.zip again.' }
+    $manifest = [IO.File]::ReadAllText($local) | ConvertFrom-Json
+    Assert-Manifest $manifest
+    return $manifest
+}
+
+# Replaces this script with the newer one on GitHub when the addon list says there is one.
+# The download must parse, say it's the expected version and be complete; otherwise this
+# copy stays. The copy it replaces is kept as Update-WoWAddOns.previous.ps1.
+function Update-Updater($Manifest) {
+    if ($SkipSelfUpdate -or -not $PSCommandPath) { return $false }
+    $offered = "$($Manifest.updater.version)"
+    if ($offered -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or [version]$offered -le $UpdaterVersion) { return $false }
+    $self = $PSCommandPath
+    $new = "$self.new"
+    $previous = Join-Path $PSScriptRoot 'Update-WoWAddOns.previous.ps1'
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri "$SuiteBase/installer/Update-WoWAddOns.ps1" -OutFile $new
+        $text = [IO.File]::ReadAllText($new)
+        $errors = $null
+        [Management.Automation.Language.Parser]::ParseInput($text, [ref]$null, [ref]$errors) | Out-Null
+        if ($errors -and $errors.Count -gt 0) { throw 'the download is damaged.' }
+        if (-not $text.TrimEnd().EndsWith('# End of Update-WoWAddOns.ps1')) { throw 'the download is incomplete.' }
+        $match = [regex]::Match($text, "(?m)^\`$UpdaterVersion = \[version\]'([0-9]+\.[0-9]+\.[0-9]+)'")
+        if (-not $match.Success -or [version]$match.Groups[1].Value -ne [version]$offered) { throw "the download isn't version $offered." }
+        if (Test-Path -LiteralPath $previous) { Remove-Item -LiteralPath $previous -Force }
+        [IO.File]::Replace($new, $self, $previous)
+        Write-Host "Updated the updater to $offered."
+        return $true
+    } catch {
+        Write-Host "Couldn't update the updater, so this copy will run. $($_.Exception.Message)" -ForegroundColor Yellow
+        if (-not (Test-Path -LiteralPath $self) -and (Test-Path -LiteralPath $previous)) { Copy-Item -LiteralPath $previous -Destination $self }
+        return $false
+    } finally {
+        if (Test-Path -LiteralPath $new) { Remove-Item -LiteralPath $new -Force }
+    }
+}
+
+function Update-Addon($Addon, [string]$AddOns) {
+    $Name = $Addon.name
+    $ZipPath = $Addon.zip
+    $ignore = @($Addon.ignore | Where-Object { $_ })
     $digest = $null
     $source = $null
-    if ($Name -eq 'QuestieDB') {
+    if ($Addon.source -ceq 'questiedb') {
         $package = Get-QuestieDBPackage
         $latest = $package.Version
         $url = $package.Url
         $digest = $package.Hash
         $tocName = 'QuestieDB_Forever.toc'
     } else {
-        $base = "https://raw.githubusercontent.com/skyweezydeezy/$Name/refs/heads/main"
+        $base = "https://raw.githubusercontent.com/$($Addon.repo)/refs/heads/main"
         $tocName = "$Name.toc"
         $bundled = Get-BundledPackage $Name
         $latest = $null
@@ -135,7 +225,7 @@ function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
         try {
             $prefix = "$Name/"
             foreach ($entry in $archive.Entries) {
-                if ($Name -eq 'RealmPulse' -and $entry.FullName -ceq 'README.md') { continue }
+                if ($ignore -ccontains $entry.FullName) { continue }
                 if (-not $entry.FullName.StartsWith($prefix, [StringComparison]::Ordinal)) {
                     throw 'Unexpected path in addon archive.'
                 }
@@ -182,32 +272,41 @@ function Update-Addon([string]$Name, [string]$AddOns, [string]$ZipPath) {
 
 try {
     Assert-GameClosed
+    $manifest = Get-Manifest
+    if (Update-Updater $manifest) {
+        # Run the new copy for the rest of this update.
+        & (Get-Process -Id $PID).Path -NoLogo -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -SkipSelfUpdate
+        exit $LASTEXITCODE
+    }
+    Assert-Manifest $manifest
     Write-Host 'Wayflare NPC data by the QuestieDB team and contributors.'
     Write-Host 'https://github.com/Questie/QuestieDB'
     $addons = Find-AddOnsFolder
     $failed = $false
-    $questieReady = $false
-    try {
-        Update-Addon 'QuestieDB' $addons
-        $questieReady = $true
-    } catch {
-        Write-Host "QuestieDB update failed. $($_.Exception.Message)" -ForegroundColor Red
-        $failed = $true
-    }
-    foreach ($addon in @(
-        @{ Name = 'Wayflare'; Zip = 'downloads/Wayflare-{version}.zip' },
-        @{ Name = 'RealmPulse'; Zip = 'RealmPulse.zip' },
-        @{ Name = 'Coinwise'; Zip = 'downloads/Coinwise-{version}.zip' },
-        @{ Name = 'Packwise'; Zip = 'downloads/Packwise-{version}.zip' }
-    )) {
-        if ($addon.Name -eq 'Wayflare' -and -not $questieReady) {
-            Write-Host 'Wayflare searches QuestieDB for NPCs. Run the updater again later to install QuestieDB.' -ForegroundColor Yellow
+    $ready = @{}
+    foreach ($addon in @($manifest.addons)) {
+        if ($addon.source -cne 'github' -and $addon.source -cne 'questiedb') {
+            Write-Host "$($addon.name) needs a newer updater. Download Update-WoW-AddOns.zip again." -ForegroundColor Yellow
+            $failed = $true
+            continue
         }
-        try { Update-Addon $addon.Name $addons $addon.Zip }
-        catch { Write-Host "$($addon.Name) update failed. $($_.Exception.Message)" -ForegroundColor Red; $failed = $true }
+        foreach ($needed in @($addon.needs | Where-Object { $_ })) {
+            if (-not $ready[$needed]) {
+                Write-Host "$($addon.name) uses $needed, which isn't installed yet. Run the updater again later to install it." -ForegroundColor Yellow
+            }
+        }
+        try {
+            Update-Addon $addon $addons
+            $ready[$addon.name] = $true
+        } catch {
+            Write-Host "$($addon.name) update failed. $($_.Exception.Message)" -ForegroundColor Red
+            $failed = $true
+        }
     }
     if ($failed) { exit 1 }
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
     exit 1
 }
+
+# End of Update-WoWAddOns.ps1

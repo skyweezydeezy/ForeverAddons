@@ -1,3 +1,4 @@
 dist/
 addons/
 build/
+__pycache__/

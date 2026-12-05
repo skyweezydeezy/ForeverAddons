@@ -23,7 +23,7 @@ Windows may say "Windows protected your PC" because the setup isn't code-signed.
 
 ### Auto-updater (advanced)
 
-[Update-WoW-AddOns.zip](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip) is a PowerShell script you run on demand. It checks each addon's GitHub project and only replaces an addon when a newer version is out. Extract it, close WoW, and double-click **Update WoW AddOns.cmd**.
+[Update-WoW-AddOns.zip](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip) is a PowerShell script you run on demand. Extract it, close WoW, and double-click **Update WoW AddOns.cmd**. Each run reads the addon list in [`addons.json`](addons.json), installs any addon it doesn't have yet, only replaces an addon when a newer version is out, and replaces itself when a newer updater is published. You only download it once. (Copies from before updater 2.0.0 can't update themselves, so download it one more time to get there.)
 
 ## Install just one
 
@@ -36,15 +36,22 @@ Each addon's own page has a drag-and-drop ZIP. Copy the folder inside it into `W
 - Their minimap buttons start at different spots on the minimap rim. Packwise has none: it opens wherever your bags do.
 - Each addon repo has `scripts/package.py`, which builds its ZIP with everything under one top-level folder named after the addon.
 
+## Adding an addon to the family
+
+Add one entry to [`addons.json`](addons.json): its name, `skyweezydeezy/<repo>`, the ZIP path inside that repo (`{version}` is filled in from its TOC) and a one-line description. The updater, the setup and the bundle all read that list, so the next run of the updater installs the new addon for everyone.
+
+When you change `installer/Update-WoWAddOns.ps1`, raise `$UpdaterVersion` at its top and `updater.version` in `addons.json` to the same number, so existing copies replace themselves. `python scripts/manifest.py` checks the list and that the two numbers match; the **Build bundle** action runs it too.
+
 ## Building the downloads
 
 The **Build bundle** GitHub Action builds both downloads from each addon's `main` branch on every push. Push a tag such as `v2026.12.1` to publish them as a release, which is what the download links above point to.
 
-- `WoW-AddOns-Setup.exe` is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `setup/WoW-AddOns.iss`. `scripts/stage_setup.py` unpacks each addon's own package, and `scripts/questiedb_release.py` looks up the current QuestieDB Forever release and its digest.
-- `Update-WoW-AddOns.zip` is built by `scripts/build_bundle.py`, which packages each addon with its own `package.py` and wraps them with the PowerShell updater:
+- `scripts/checkout_addons.py addons` clones every addon in `addons.json` into `addons/`.
+- `WoW-AddOns-Setup.exe` is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `setup/WoW-AddOns.iss`. `scripts/stage_setup.py` unpacks each addon's own package and writes the wizard's addon list from `addons.json`, and `scripts/questiedb_release.py` looks up the current QuestieDB Forever release and its digest.
+- `Update-WoW-AddOns.zip` is built by `scripts/build_bundle.py`, which packages each addon with its own `package.py` and wraps them with the PowerShell updater and a copy of `addons.json`. With each addon checked out next to this repository:
 
 ```
-python scripts/build_bundle.py ../Wayflare ../RealmPulse ../Coinwise ../Packwise
+python scripts/build_bundle.py ..
 ```
 
 ## License

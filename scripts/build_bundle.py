@@ -1,9 +1,11 @@
-"""Build Update-WoW-AddOns.zip: the family installer plus a copy of each addon.
+"""Build Update-WoW-AddOns.zip: the family updater plus a copy of each addon.
 
-Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Packwise checkout> [output]
+Usage: python scripts/build_bundle.py <folder> [output]
 
-Each addon is packaged with its own scripts/package.py, so the bundle always
-holds exactly what that addon ships on its own.
+<folder> holds a checkout of each GitHub addon in addons.json, named after it
+(scripts/checkout_addons.py makes one). Each addon is packaged with its own
+scripts/package.py, so the bundle always holds exactly what that addon ships on
+its own. addons.json goes in too, so the updater still works offline.
 """
 from pathlib import Path
 import re
@@ -11,14 +13,16 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Packwise"]
+from manifest import MANIFEST, load, github_addons
+
 INSTALLER_FILES = ["Update WoW AddOns.cmd", "Update-WoWAddOns.ps1", "README.txt"]
 
 root = Path(__file__).resolve().parents[1]
-if len(sys.argv) not in (len(ADDONS) + 1, len(ADDONS) + 2):
+if len(sys.argv) not in (2, 3):
     raise SystemExit(__doc__)
-checkouts = dict(zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:len(ADDONS) + 1])))
-destination = Path(sys.argv[len(ADDONS) + 1]).resolve() if len(sys.argv) == len(ADDONS) + 2 else root / "dist" / "Update-WoW-AddOns.zip"
+folder = Path(sys.argv[1]).resolve()
+checkouts = {addon["name"]: folder / addon["name"] for addon in github_addons(load())}
+destination = Path(sys.argv[2]).resolve() if len(sys.argv) == 3 else root / "dist" / "Update-WoW-AddOns.zip"
 destination.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -29,6 +33,7 @@ def toc_version(text):
 with ZipFile(destination, "w") as archive:
     for name in INSTALLER_FILES:
         archive.writestr(ZipInfo(name), (root / "installer" / name).read_bytes(), compress_type=ZIP_DEFLATED)
+    archive.writestr(ZipInfo("addons.json"), MANIFEST.read_bytes(), compress_type=ZIP_DEFLATED)
     for name, checkout in checkouts.items():
         script = checkout / "scripts" / "package.py"
         if not script.is_file():
