@@ -38,7 +38,7 @@ Each addon's own page has a drag-and-drop ZIP. Copy the folder inside it into `W
 
 ## Building the downloads
 
-The **Build bundle** GitHub Action builds both downloads from each addon's `main` branch on every push. Push a tag such as `v2026.12.1` to publish them as a release, which is what the download links above point to.
+The **Build bundle** GitHub Action builds both downloads from each addon's `main` branch. Every push to this repo's `main` also publishes them as a new release, tagged `vYEAR.MONTH.N` (for example `v2026.12.3`), which is what the download links above point to. Nothing needs to be clicked. Pushing a `v*` tag by hand also works.
 
 - `ForeverAddons-Setup.exe` is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `setup/ForeverAddons.iss`. `scripts/stage_setup.py` unpacks each addon's own package, and `scripts/questiedb_release.py` looks up the current QuestieDB Forever release and its digest.
 - `Update-ForeverAddons.zip` is built by `scripts/build_bundle.py`, which packages each addon with its own `package.py` and wraps them with the PowerShell updater:

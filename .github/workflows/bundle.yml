@@ -10,8 +10,35 @@ on:
 permissions:
   contents: write
 
+# One release at a time, so two quick pushes can't pick the same version.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the version
+        id: next
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            # Next vYYYY.M.N for this month: one more than the highest N already tagged.
+            prefix="v$(date -u +%Y).$(date -u +%-m)"
+            last=$(git ls-remote --tags origin "refs/tags/${prefix}.*" | sed -E "s#.*refs/tags/${prefix//./\\.}\.([0-9]+)\$#\1#;t;d" | sort -n | tail -1)
+            echo "tag=${prefix}.$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=" >> "$GITHUB_OUTPUT"
+          fi
+
   bundle:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,15 +67,9 @@ jobs:
         with:
           name: Update-ForeverAddons
           path: dist/Update-ForeverAddons.zip
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes || true
-          gh release upload "$GITHUB_REF_NAME" dist/Update-ForeverAddons.zip --clobber
 
   setup:
+    needs: version
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -85,18 +106,33 @@ jobs:
       - name: Build ForeverAddons-Setup.exe
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { "0.0.0-$($env:GITHUB_SHA.Substring(0,7))" }
+          $tag = '${{ needs.version.outputs.tag }}'
+          $version = if ($tag) { $tag.Substring(1) } else { "0.0.0-$($env:GITHUB_SHA.Substring(0,7))" }
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" "/DQdbVersion=$env:QDB_VERSION" "/DQdbUrl=$env:QDB_URL" "/DQdbSha256=$env:QDB_SHA256" setup\ForeverAddons.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: ForeverAddons-Setup
           path: dist/ForeverAddons-Setup.exe
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/v')
+
+  release:
+    needs: [version, bundle, setup]
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish ${{ needs.version.outputs.tag }}
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes || true
-          gh release upload "$GITHUB_REF_NAME" dist/ForeverAddons-Setup.exe --clobber
+          ls -l dist
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/ForeverAddons-Setup.exe dist/Update-ForeverAddons.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/ForeverAddons-Setup.exe dist/Update-ForeverAddons.zip \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes --latest
+          fi
