@@ -1,6 +1,6 @@
 """Unpack each addon's own package into build/addons/<Name> for the setup wizard.
 
-Usage: python scripts/stage_setup.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout>
+Usage: python scripts/stage_setup.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Stashwise checkout>
 """
 from pathlib import Path
 import shutil
@@ -8,15 +8,15 @@ import subprocess
 import sys
 from zipfile import ZipFile
 
-ADDONS = ["Wayflare", "RealmPulse", "Coinwise"]
+ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Stashwise"]
 
 root = Path(__file__).resolve().parents[1]
-if len(sys.argv) != 4:
+if len(sys.argv) != len(ADDONS) + 1:
     raise SystemExit(__doc__)
 staging = root / "build" / "addons"
 shutil.rmtree(staging, ignore_errors=True)
 staging.mkdir(parents=True)
-for name, checkout in zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:4])):
+for name, checkout in zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:len(ADDONS) + 1])):
     script = checkout / "scripts" / "package.py"
     if not script.is_file():
         raise SystemExit(f"{name} has no scripts/package.py on this branch. Merge its family packaging PR first.")

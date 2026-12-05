@@ -1,6 +1,6 @@
 """Build Update-WoW-AddOns.zip: the family installer plus a copy of each addon.
 
-Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> [output]
+Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Stashwise checkout> [output]
 
 Each addon is packaged with its own scripts/package.py, so the bundle always
 holds exactly what that addon ships on its own.
@@ -11,14 +11,14 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-ADDONS = ["Wayflare", "RealmPulse", "Coinwise"]
+ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Stashwise"]
 INSTALLER_FILES = ["Update WoW AddOns.cmd", "Update-WoWAddOns.ps1", "README.txt"]
 
 root = Path(__file__).resolve().parents[1]
-if len(sys.argv) not in (4, 5):
+if len(sys.argv) not in (len(ADDONS) + 1, len(ADDONS) + 2):
     raise SystemExit(__doc__)
-checkouts = dict(zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:4])))
-destination = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else root / "dist" / "Update-WoW-AddOns.zip"
+checkouts = dict(zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:len(ADDONS) + 1])))
+destination = Path(sys.argv[len(ADDONS) + 1]).resolve() if len(sys.argv) == len(ADDONS) + 2 else root / "dist" / "Update-WoW-AddOns.zip"
 destination.parent.mkdir(parents=True, exist_ok=True)
 
 

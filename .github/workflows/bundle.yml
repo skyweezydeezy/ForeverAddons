@@ -27,11 +27,15 @@ jobs:
         with:
           repository: skyweezydeezy/Coinwise
           path: addons/Coinwise
+      - uses: actions/checkout@v4
+        with:
+          repository: skyweezydeezy/Stashwise
+          path: addons/Stashwise
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Build Update-WoW-AddOns.zip
-        run: python scripts/build_bundle.py addons/Wayflare addons/RealmPulse addons/Coinwise dist/Update-WoW-AddOns.zip
+        run: python scripts/build_bundle.py addons/Wayflare addons/RealmPulse addons/Coinwise addons/Stashwise dist/Update-WoW-AddOns.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Update-WoW-AddOns
@@ -60,11 +64,15 @@ jobs:
         with:
           repository: skyweezydeezy/Coinwise
           path: addons/Coinwise
+      - uses: actions/checkout@v4
+        with:
+          repository: skyweezydeezy/Stashwise
+          path: addons/Stashwise
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Stage addons
-        run: python scripts/stage_setup.py addons/Wayflare addons/RealmPulse addons/Coinwise
+        run: python scripts/stage_setup.py addons/Wayflare addons/RealmPulse addons/Coinwise addons/Stashwise
       - name: Look up the official QuestieDB Forever release
         env:
           GH_TOKEN: ${{ github.token }}
