@@ -1,6 +1,6 @@
-; Windows setup wizard for the WoW AddOns family: Wayflare, RealmPulse and Coinwise.
+; Windows setup wizard for the WoW AddOns family: Wayflare, RealmPulse, Coinwise and Packwise.
 ; Built by .github/workflows/bundle.yml with Inno Setup 6. To build by hand:
-;   python scripts/stage_setup.py ../Wayflare ../RealmPulse ../Coinwise
+;   python scripts/stage_setup.py ../Wayflare ../RealmPulse ../Coinwise ../Packwise
 ;   iscc /DAppVersion=dev /DQdbVersion=x.y.z /DQdbUrl=... /DQdbSha256=... setup\WoW-AddOns.iss
 ; QuestieDB is never shipped inside the setup. It is downloaded from its official
 ; Forever release and checked against the SHA-256 digest GitHub published for it.
@@ -18,7 +18,7 @@ AppName=WoW AddOns by SWD
 AppVersion={#AppVersion}
 AppPublisher=SWD
 AppPublisherURL=https://github.com/skyweezydeezy/WoW-AddOns
-VersionInfoDescription=Installs Wayflare, RealmPulse and Coinwise for WoW Forever
+VersionInfoDescription=Installs Wayflare, RealmPulse, Coinwise and Packwise for WoW Forever
 DefaultDirName={code:DefaultForeverDir}
 UsePreviousAppDir=yes
 DirExistsWarning=no
@@ -34,7 +34,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 InfoBeforeFile=credits.txt
-UninstallDisplayName=WoW AddOns by SWD (Wayflare, RealmPulse, Coinwise)
+UninstallDisplayName=WoW AddOns by SWD (Wayflare, RealmPulse, Coinwise, Packwise)
 
 [Messages]
 SelectDirLabel3=Choose your WoW Forever game folder. It's the folder named _forever_ inside your World of Warcraft folder.
@@ -49,17 +49,20 @@ Name: "wayflare"; Description: "Wayflare: search NPCs on the World Map"; Types: 
 Name: "questiedb"; Description: "QuestieDB for Forever: NPC data for Wayflare (downloaded from its authors)"; Types: full
 Name: "realmpulse"; Description: "RealmPulse: a movable latency light"; Types: full
 Name: "coinwise"; Description: "Coinwise: decides what to vendor, auction or keep"; Types: full
+Name: "packwise"; Description: "Packwise: all your bags in one sorted window"; Types: full
 
 [InstallDelete]
 ; Replace each selected addon cleanly. Settings live in the WTF folder and are not touched.
 Type: filesandordirs; Name: "{app}\Interface\AddOns\Wayflare"; Components: wayflare
 Type: filesandordirs; Name: "{app}\Interface\AddOns\RealmPulse"; Components: realmpulse
 Type: filesandordirs; Name: "{app}\Interface\AddOns\Coinwise"; Components: coinwise
+Type: filesandordirs; Name: "{app}\Interface\AddOns\Packwise"; Components: packwise
 
 [Files]
 Source: "..\build\addons\Wayflare\*"; DestDir: "{app}\Interface\AddOns\Wayflare"; Components: wayflare; Flags: recursesubdirs ignoreversion
 Source: "..\build\addons\RealmPulse\*"; DestDir: "{app}\Interface\AddOns\RealmPulse"; Components: realmpulse; Flags: recursesubdirs ignoreversion
 Source: "..\build\addons\Coinwise\*"; DestDir: "{app}\Interface\AddOns\Coinwise"; Components: coinwise; Flags: recursesubdirs ignoreversion
+Source: "..\build\addons\Packwise\*"; DestDir: "{app}\Interface\AddOns\Packwise"; Components: packwise; Flags: recursesubdirs ignoreversion
 
 [Code]
 var

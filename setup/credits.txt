@@ -1,10 +1,11 @@
 WoW AddOns by SWD
 
-This installs any of these three addons into your WoW Forever game folder:
+This installs any of these four addons into your WoW Forever game folder:
 
   Wayflare    Search NPCs and show them on the World Map
   RealmPulse  A movable latency light
   Coinwise    Decides what to vendor, auction or keep, then sells it
+  Packwise    All your bags in one window, sorted by value with Coinwise
 
 Each one works on its own. Your settings are kept: they live in the WTF folder,
 which this installer never touches. Run a newer version of this installer any
@@ -22,5 +23,5 @@ The package keeps its own license and notices.
   Source and releases: https://github.com/Questie/QuestieDB
   Licensing and notices: https://github.com/Questie/QuestieDB/blob/master/LICENSE.md
 
-Uninstalling removes Wayflare, RealmPulse and Coinwise. It leaves QuestieDB in
+Uninstalling removes Wayflare, RealmPulse, Coinwise and Packwise. It leaves QuestieDB in
 place, since other addons may use it.
