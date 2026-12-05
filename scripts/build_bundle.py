@@ -1,4 +1,4 @@
-"""Build Update-WoW-AddOns.zip: the family installer plus a copy of each addon.
+"""Build Update-ForeverAddons.zip: the family installer plus a copy of each addon.
 
 Usage: python scripts/build_bundle.py <Wayflare checkout> <RealmPulse checkout> <Coinwise checkout> <Packwise checkout> [output]
 
@@ -12,13 +12,13 @@ import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ADDONS = ["Wayflare", "RealmPulse", "Coinwise", "Packwise"]
-INSTALLER_FILES = ["Update WoW AddOns.cmd", "Update-WoWAddOns.ps1", "README.txt"]
+INSTALLER_FILES = ["Update Forever Addons.cmd", "Update-ForeverAddons.ps1", "README.txt"]
 
 root = Path(__file__).resolve().parents[1]
 if len(sys.argv) not in (len(ADDONS) + 1, len(ADDONS) + 2):
     raise SystemExit(__doc__)
 checkouts = dict(zip(ADDONS, (Path(p).resolve() for p in sys.argv[1:len(ADDONS) + 1])))
-destination = Path(sys.argv[len(ADDONS) + 1]).resolve() if len(sys.argv) == len(ADDONS) + 2 else root / "dist" / "Update-WoW-AddOns.zip"
+destination = Path(sys.argv[len(ADDONS) + 1]).resolve() if len(sys.argv) == len(ADDONS) + 2 else root / "dist" / "Update-ForeverAddons.zip"
 destination.parent.mkdir(parents=True, exist_ok=True)
 
 

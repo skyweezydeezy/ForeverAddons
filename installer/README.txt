@@ -3,7 +3,7 @@ INSTALL OR UPDATE COINWISE, STASHWISE, WAYFLARE, REALMPULSE AND QUESTIEDB FOR FO
 1. Extract this ZIP to a folder you can keep. Keep the updater files and the
    addons folder together.
 2. Close World of Warcraft.
-3. Double-click "Update WoW AddOns.cmd". If prompted, enter your _forever_ folder.
+3. Double-click "Update Forever Addons.cmd". If prompted, enter your _forever_ folder.
 4. Launch WoW Forever. Enable Coinwise, Packwise, Wayflare, RealmPulse and QuestieDB in
    AddOns if needed.
 5. For desktop access, right-click the .cmd file and choose Send to > Desktop

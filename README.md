@@ -1,4 +1,4 @@
-# WoW AddOns by SWD
+# Forever Addons by SWD
 
 Four small addons for World of Warcraft: Forever (interface 16001). Each one works on its own, and they're built to sit side by side without getting in each other's way.
 
@@ -11,9 +11,9 @@ Four small addons for World of Warcraft: Forever (interface 16001). Each one wor
 
 ## Install all of them (Windows)
 
-[**Download WoW-AddOns-Setup.exe**](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe)
+[**Download ForeverAddons-Setup.exe**](https://github.com/skyweezydeezy/ForeverAddons/releases/latest/download/ForeverAddons-Setup.exe)
 
-1. Close WoW and double-click **WoW-AddOns-Setup.exe**.
+1. Close WoW and double-click **ForeverAddons-Setup.exe**.
 2. Check that it found your `_forever_` folder, pick the addons you want (all are ticked), and click **Install**.
 3. To update later, download and run the newest setup. Your settings stay put, because they live in the WTF folder, which the setup never touches.
 
@@ -23,7 +23,7 @@ Windows may say "Windows protected your PC" because the setup isn't code-signed.
 
 ### Auto-updater (advanced)
 
-[Update-WoW-AddOns.zip](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip) is a PowerShell script you run on demand. It checks each addon's GitHub project and only replaces an addon when a newer version is out. Extract it, close WoW, and double-click **Update WoW AddOns.cmd**.
+[Update-ForeverAddons.zip](https://github.com/skyweezydeezy/ForeverAddons/releases/latest/download/Update-ForeverAddons.zip) is a PowerShell script you run on demand. It checks each addon's GitHub project and only replaces an addon when a newer version is out. Extract it, close WoW, and double-click **Update Forever Addons.cmd**.
 
 ## Install just one
 
@@ -40,8 +40,8 @@ Each addon's own page has a drag-and-drop ZIP. Copy the folder inside it into `W
 
 The **Build bundle** GitHub Action builds both downloads from each addon's `main` branch on every push. Push a tag such as `v2026.12.1` to publish them as a release, which is what the download links above point to.
 
-- `WoW-AddOns-Setup.exe` is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `setup/WoW-AddOns.iss`. `scripts/stage_setup.py` unpacks each addon's own package, and `scripts/questiedb_release.py` looks up the current QuestieDB Forever release and its digest.
-- `Update-WoW-AddOns.zip` is built by `scripts/build_bundle.py`, which packages each addon with its own `package.py` and wraps them with the PowerShell updater:
+- `ForeverAddons-Setup.exe` is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `setup/ForeverAddons.iss`. `scripts/stage_setup.py` unpacks each addon's own package, and `scripts/questiedb_release.py` looks up the current QuestieDB Forever release and its digest.
+- `Update-ForeverAddons.zip` is built by `scripts/build_bundle.py`, which packages each addon with its own `package.py` and wraps them with the PowerShell updater:
 
 ```
 python scripts/build_bundle.py ../Wayflare ../RealmPulse ../Coinwise ../Packwise

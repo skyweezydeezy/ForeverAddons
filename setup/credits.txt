@@ -1,4 +1,4 @@
-WoW AddOns by SWD
+Forever Addons by SWD
 
 This installs any of these four addons into your WoW Forever game folder:
 

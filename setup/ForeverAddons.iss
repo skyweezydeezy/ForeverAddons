@@ -1,7 +1,7 @@
-; Windows setup wizard for the WoW AddOns family: Wayflare, RealmPulse, Coinwise and Packwise.
+; Windows setup wizard for the Forever Addons family: Wayflare, RealmPulse, Coinwise and Packwise.
 ; Built by .github/workflows/bundle.yml with Inno Setup 6. To build by hand:
 ;   python scripts/stage_setup.py ../Wayflare ../RealmPulse ../Coinwise ../Packwise
-;   iscc /DAppVersion=dev /DQdbVersion=x.y.z /DQdbUrl=... /DQdbSha256=... setup\WoW-AddOns.iss
+;   iscc /DAppVersion=dev /DQdbVersion=x.y.z /DQdbUrl=... /DQdbSha256=... setup\ForeverAddons.iss
 ; QuestieDB is never shipped inside the setup. It is downloaded from its official
 ; Forever release and checked against the SHA-256 digest GitHub published for it.
 
@@ -14,10 +14,10 @@
 
 [Setup]
 AppId={{6C3E1B7A-4F0D-4E8B-9A57-2D1F0C9B7E31}
-AppName=WoW AddOns by SWD
+AppName=Forever Addons by SWD
 AppVersion={#AppVersion}
 AppPublisher=SWD
-AppPublisherURL=https://github.com/skyweezydeezy/WoW-AddOns
+AppPublisherURL=https://github.com/skyweezydeezy/ForeverAddons
 VersionInfoDescription=Installs Wayflare, RealmPulse, Coinwise and Packwise for WoW Forever
 DefaultDirName={code:DefaultForeverDir}
 UsePreviousAppDir=yes
@@ -29,12 +29,12 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=WoW-AddOns-Setup
+OutputBaseFilename=ForeverAddons-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 InfoBeforeFile=credits.txt
-UninstallDisplayName=WoW AddOns by SWD (Wayflare, RealmPulse, Coinwise, Packwise)
+UninstallDisplayName=Forever Addons by SWD (Wayflare, RealmPulse, Coinwise, Packwise)
 
 [Messages]
 SelectDirLabel3=Choose your WoW Forever game folder. It's the folder named _forever_ inside your World of Warcraft folder.
@@ -97,7 +97,11 @@ begin
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
-    Found := Service.ExecQuery('SELECT Name FROM Win32_Process WHERE Name LIKE ''Wow%.exe''');
+    { Match the game's own executables exactly. A pattern such as Wow%.exe also matches
+      this setup (ForeverAddons-Setup.exe), so the wizard would always think WoW is open. }
+    Found := Service.ExecQuery('SELECT Name FROM Win32_Process WHERE Name = ''Wow.exe'' OR ' +
+      'Name = ''WowClassic.exe'' OR Name = ''WowClassicT.exe'' OR Name = ''WowClassicB.exe'' OR ' +
+      'Name = ''WowForever.exe'' OR Name = ''WowT.exe'' OR Name = ''WowB.exe''');
     Result := Found.Count > 0;
   except
     Result := False;
